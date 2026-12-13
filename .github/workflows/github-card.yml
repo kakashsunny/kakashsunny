@@ -1,0 +1,138 @@
+name: GitHub Sakura Card
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # daily, 07:30 IST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/github-card.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the card
+        env:
+          TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_USER: ${{ github.repository_owner }}
+        run: |
+          python3 - <<'PY'
+          import html, json, os, urllib.request
+
+          user = os.environ["GH_USER"]
+
+          def gql(query, **variables):
+              req = urllib.request.Request(
+                  "https://api.github.com/graphql",
+                  data=json.dumps({"query": query, "variables": variables}).encode(),
+                  headers={"Authorization": "bearer " + os.environ["TOKEN"]})
+              res = json.load(urllib.request.urlopen(req, timeout=30))
+              if res.get("errors"):
+                  raise SystemExit(res["errors"])
+              return res["data"]["user"]
+
+          me = gql("""query($u: String!) { user(login: $u) {
+            followers { totalCount }
+            repositoriesContributedTo { totalCount }
+            contributionsCollection {
+              totalCommitContributions totalPullRequestContributions
+              contributionCalendar { totalContributions }
+            }
+          } }""", u=user)
+
+          repos, cursor = [], None
+          while True:
+              page = gql("""query($u: String!, $c: String) { user(login: $u) {
+                repositories(first: 100, after: $c, ownerAffiliations: OWNER) {
+                  totalCount pageInfo { hasNextPage endCursor }
+                  nodes { isFork stargazerCount
+                    languages(first: 20) { edges { size node { name color } } } }
+                } } }""", u=user, c=cursor)["repositories"]
+              repos += page["nodes"]
+              if not page["pageInfo"]["hasNextPage"]:
+                  break
+              cursor = page["pageInfo"]["endCursor"]
+
+          sizes, color = {}, {}
+          for r in repos:
+              if r["isFork"]:
+                  continue
+              for e in r["languages"]["edges"]:
+                  name = e["node"]["name"]
+                  sizes[name] = sizes.get(name, 0) + e["size"]
+                  color[name] = e["node"]["color"] or "#A99FB5"
+          total = sum(sizes.values()) or 1
+          top = sorted(sizes, key=sizes.get, reverse=True)[:8]
+          # shu, shiro, sakura, kin, fuji, ai, matcha, hai
+          color = dict(zip(top, ["#D9333F", "#F3E9DC", "#FFB7C5", "#D4A84F", "#A59ACA", "#4C6C9C", "#9BAF6E", "#8D8597"]))
+
+          cc = me["contributionsCollection"]
+          serif = "'Shippori Mincho','Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif"
+          def text(x, y, s, size, fill="#F3E9DC", extra=""):
+              return ('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="%s" %s>%s</text>'
+                      % (x, y, serif, size, fill, extra, html.escape(str(s))))
+
+          out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 372" width="900" height="372" '
+                 'role="img" aria-label="GitHub statistics and most used languages">',
+                 '<rect x=".5" y=".5" width="899" height="371" rx="14" fill="#14121F" stroke="#2d2540"/>',
+                 '<circle cx="828" cy="54" r="30" fill="#D9333F"/>',
+                 text(28, 46, "足跡", 26, extra='font-weight="700"'),
+                 text(96, 45, "GITHUB FOOTPRINTS", 14, "#FFB7C5", 'letter-spacing="4"'),
+                 text(28, 68, "@" + user, 12, "#A99FB5")]
+
+          stats = [(cc["contributionCalendar"]["totalContributions"], "貢献", "CONTRIBUTIONS · PAST YEAR"),
+                   (cc["totalCommitContributions"], "刻印", "COMMITS · PAST YEAR"),
+                   (cc["totalPullRequestContributions"], "提案", "PULL REQUESTS · PAST YEAR"),
+                   (len(repos), "蔵", "REPOSITORIES"),
+                   (sum(r["stargazerCount"] for r in repos), "星", "STARS"),
+                   (me["followers"]["totalCount"], "仲間", "FOLLOWERS"),
+                   (me["repositoriesContributedTo"]["totalCount"], "協力", "CONTRIBUTED TO"),
+                   (len(sizes), "言語", "LANGUAGES")]
+          for i, (value, jp, en) in enumerate(stats):
+              x, y = 28 + (i % 4) * 216, 112 + (i // 4) * 62
+              out.append(text(x, y, value, 28, "#FFB7C5", 'font-weight="700"'))
+              out.append(text(x, y + 19, "%s · %s" % (jp, en), 11, "#D8CFDD"))
+
+          out.append('<line x1="28" y1="212" x2="872" y2="212" stroke="#D9333F" stroke-opacity=".6"/>')
+          out.append(text(28, 240, "言語の庭", 16, extra='font-weight="700"'))
+          out.append(text(112, 240, "MOST USED LANGUAGES", 12, "#FFB7C5", 'letter-spacing="3"'))
+          out.append('<clipPath id="bar"><rect x="28" y="256" width="844" height="12" rx="6"/></clipPath>'
+                     '<g clip-path="url(#bar)"><rect x="28" y="256" width="844" height="12" fill="#2a2236"/>')
+          x = 28.0
+          shown = sum(sizes[n] for n in top) or 1
+          for n in top:
+              w = 844 * sizes[n] / shown
+              out.append('<rect x="%.2f" y="256" width="%.2f" height="12" fill="%s"/>' % (x, max(w - 2, 1), color[n]))
+              x += w
+          out.append("</g>")
+          for i, n in enumerate(top):
+              x, y = 28 + (i % 4) * 216, 298 + (i // 4) * 26
+              out.append('<circle cx="%d" cy="%d" r="5" fill="%s"/>' % (x + 5, y - 4, color[n]))
+              out.append(text(x + 18, y, "%s  %.1f%%" % (n, 100 * sizes[n] / total), 13, "#D8CFDD"))
+          out.append(text(872, 354, "一歩一歩 · one step at a time", 11, "#A99FB5", 'text-anchor="end"'))
+
+          for px, py, dur in ((330, 40, 11), (780, 30, 9), (868, 100, 12)):
+              out.append('<g transform="translate(%d,%d)"><path d="M0 0C5-7 12-3 8 4 6 7 2 6 0 2-2 6-6 7-8 4-12-3-5-7 0 0Z" '
+                         'fill="#FFB7C5" opacity=".8"><animateTransform attributeName="transform" type="rotate" '
+                         'values="0;360" dur="%ds" repeatCount="indefinite"/></path></g>' % (px, py, dur))
+          out.append("</svg>")
+
+          os.makedirs("assets", exist_ok=True)
+          open("assets/github.svg", "w", encoding="utf-8").write("\n".join(out))
+          PY
+
+      - name: Save the card
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/github.svg
+          git diff --cached --quiet && exit 0
+          git commit -m "Update GitHub card [skip ci]"
+          git pull --rebase
+          git push
