@@ -96,12 +96,11 @@
 </div>
 
 <div align="center">
-  <img src="./assets/leetcode.svg" width="100%" alt="LeetCode training calendar" />
+  <img src="./assets/github.svg" width="100%" alt="GitHub statistics and most used languages" />
 </div>
 
 <div align="center">
-  <img height="155" src="./assets/metrics-stats.svg" alt="GitHub statistics" />
-  <img height="155" src="./assets/metrics-languages.svg" alt="Most used languages" />
+  <img src="./assets/leetcode.svg" width="100%" alt="LeetCode training calendar" />
 </div>
 
 <img src="./assets/divider.svg" width="100%" alt="" />
