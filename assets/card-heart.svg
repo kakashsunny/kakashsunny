@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" font-family="Georgia, 'Segoe UI', sans-serif">
+<rect width="720" height="300" rx="18" fill="#14121F"/><rect x="1" y="1" width="718" height="298" rx="17" fill="none" stroke="#3A2E3F" stroke-width="2"/>
+<rect x="0" y="0" width="10" height="300" rx="5" fill="#D9333F"/>
+<circle cx="640" cy="64" r="34" fill="#D9333F" opacity="0.9"/><text x="640" y="72" font-size="22" text-anchor="middle" fill="#F3E9DC" font-weight="bold">01</text>
+<text x="48" y="64" font-size="30" fill="#F3E9DC" font-weight="bold">Heart Disease Risk Triage</text>
+<rect x="48" y="80" width="64" height="3" fill="#D9333F"/>
+<text x="48" y="138" font-size="18" fill="#D8CFC4">Staged ML that uses only the tests available at</text><text x="48" y="166" font-size="18" fill="#D8CFC4">each step: screening, post-exercise and post-</text><text x="48" y="194" font-size="18" fill="#D8CFC4">imaging. Nested CV, calibrated risk, AUC 0.85.</text><rect x="48" y="226" width="136" height="30" rx="15" fill="#2A1F2D" stroke="#A65D75"/><text x="116.0" y="246" font-size="13" text-anchor="middle" fill="#E99AAF">scikit-learn</text><rect x="194" y="226" width="109" height="30" rx="15" fill="#2A1F2D" stroke="#A65D75"/><text x="248.5" y="246" font-size="13" text-anchor="middle" fill="#E99AAF">Nested CV</text><rect x="313" y="226" width="127" height="30" rx="15" fill="#2A1F2D" stroke="#A65D75"/><text x="376.5" y="246" font-size="13" text-anchor="middle" fill="#E99AAF">Calibration</text>
+<text x="672" y="280" font-size="13" text-anchor="end" fill="#E99AAF" letter-spacing="2">VIEW ON GITHUB →</text>
+</svg>
