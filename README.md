@@ -62,12 +62,12 @@
 <img src="./assets/sec-03.svg" width="100%" alt="03 作品: SELECTED BUILDS" />
 
 <p align="center">
-  <img src="./assets/card-01.svg" width="48%" alt="Bayora Sentinel" />
-  <img src="./assets/card-02.svg" width="48%" alt="BrandGuard" />
-  <img src="./assets/card-03.svg" width="48%" alt="YAATRI" />
-  <img src="./assets/card-04.svg" width="48%" alt="Farm Fresh" />
-  <img src="./assets/card-05.svg" width="48%" alt="ScholarX" />
-  <img src="./assets/card-06.svg" width="48%" alt="NEXUS AI / SentinelX" />
+  <a href="https://github.com/kakashsunny/heart-disease-risk-triage"><img src="./assets/card-heart.svg" width="48%" alt="Heart Disease Risk Triage" /></a>
+  <a href="https://github.com/kakashsunny/kobe-bryant-shot-selection"><img src="./assets/card-kobe.svg" width="48%" alt="Kobe Bryant Shot Selection" /></a>
+  <a href="https://github.com/kakashsunny/portuguese-bank-marketing-prediction"><img src="./assets/card-bank.svg" width="48%" alt="Portuguese Bank Marketing Prediction" /></a>
+  <a href="https://github.com/kakashsunny/earthquake-damage-prediction"><img src="./assets/card-quake.svg" width="48%" alt="Earthquake Damage Prediction" /></a>
+  <a href="https://github.com/kakashsunny/Yaatri"><img src="./assets/card-yaatri.svg" width="48%" alt="YAATRI" /></a>
+  <a href="https://github.com/kakashsunny/sagar-safe"><img src="./assets/card-sagar.svg" width="48%" alt="Sagar Safe" /></a>
 </p>
 
 
